@@ -304,11 +304,8 @@ void __not_in_flash_func(update_pps_output)()
     // Get the next whole harp time **half**-second.
     // Round down. i.e: integer-divide into half-second multiples and add 0.5s.
 #if defined(PICO_RP2040)
-    // Note: div_u64u64() uses the RP2040's shared hardware divider, which is
-    // also used by the main loop (e.g. HarpCore::set_timestamp_regs()). Since
-    // this fast divider call does not save/restore divider state on its own,
-    // we must do so here since this function runs in an interrupt context and
-    // can otherwise clobber an in-progress division on the main loop.
+    // Because we are using the hw divider in an interrupt context, we must
+    // push/pop its state.
     hw_divider_state_t divider_state;
     hw_divider_save_state(&divider_state);
     uint64_t next_msg_harp_time_us =
